@@ -189,6 +189,27 @@ export default function Dashboard({
           </p>
         )}
       </section>
+      {approved && (
+        <section>
+          <div className="sales-heading">
+            <h2>{t("판매 현황", "Sales report")}</h2>
+            <Link
+              href="/mypage?tab=sales&view=report"
+              prefetch={false}
+              className="sales-action"
+            >
+              {t("판매 현황 보기", "View sales report")}
+              <FiChevronRight aria-hidden="true" />
+            </Link>
+          </div>
+          <p>
+            {t(
+              "기간별 매출과 상품별 판매 건수, 예상 정산액을 확인하세요.",
+              "See revenue by period, sales by product and estimated payouts.",
+            )}
+          </p>
+        </section>
+      )}
     </main>
   );
 }

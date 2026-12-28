@@ -4,13 +4,21 @@ import { cookies } from "next/headers";
 import { authUrl, publicKey } from "../../lib/auth/config";
 import { listSellerProducts } from "../../lib/catalog";
 import ProductCollection, { Bookmarks } from "./product-collection";
+import SalesReport from "../seller/sales-report";
 import Dashboard from "../seller/dashboard";
 import Account from "./account";
 export const metadata = { title: "마이페이지 | Café Recipe" };
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{
+    tab?: string;
+    view?: string;
+    section?: string;
+    period?: string;
+    category?: string;
+    page?: string;
+  }>;
 }) {
   await io();
   const { createServerClient } = await import("@supabase/ssr");
@@ -27,7 +35,16 @@ export default async function Page({
     data: { user },
   } = await db.auth.getUser();
   if (!user) return null;
-  const { tab } = await searchParams;
+  const { tab, view, ...query } = await searchParams;
+  const log = query.section === "log";
+  const category = visibleCategories.find((c) => c === query.category) ?? "";
+  const period = /^\d{4}-(0[1-9]|1[0-2])$/.test(query.period ?? "")
+    ? (query.period ?? "")
+    : "";
+  const page = Math.min(
+    1000000,
+    Math.max(1, parseInt(query.page ?? "", 10) || 1),
+  );
   const [settings, withdrawal] = await Promise.all([
     db
       .from("member_settings")
@@ -47,8 +64,20 @@ export default async function Page({
     .select("status")
     .maybeSingle();
   if (error) throw new Error("Could not load seller status");
+  const reporting =
+    tab === "sales" && view === "report" && seller?.status === "approved";
+  const [report, history] = await Promise.all([
+    reporting ? db.rpc("seller_sales_report") : null,
+    reporting && log
+      ? db.rpc("seller_sales_log", {
+          period,
+          category_filter: category,
+          page_number: page,
+        })
+      : null,
+  ]);
   const products =
-    tab === "sales" && seller?.status === "approved"
+    !reporting && tab === "sales" && seller?.status === "approved"
       ? await db
           .from("seller_products")
           .select("id,title,category,cover_path,revision")
@@ -74,7 +103,16 @@ export default async function Page({
       settings={settings.data ?? {}}
       requested={!!withdrawal.data}
     >
-      {purchases ? (
+      {report ? (
+        <SalesReport
+          report={report.error || history?.error ? null : report.data}
+          log={log}
+          entries={history?.data ?? []}
+          category={category}
+          period={period}
+          page={page}
+        />
+      ) : purchases ? (
         <ProductCollection
           products={purchases.data.map((row) => ({
             id: row.id,
