@@ -2,9 +2,9 @@
 import Link from "next/link";
 import {
   FiArrowRight,
+  FiPackage,
   FiBookmark,
   FiShoppingBag,
-  FiPackage,
 } from "react-icons/fi";
 import { labels, productListHref, type Group } from "./catalog";
 import { useLanguage } from "./language";
@@ -26,59 +26,42 @@ export default function EmptyProducts({
         labels[category][0] + " 둘러보기",
         "Browse " + labels[category][1].toLowerCase(),
       );
-  const { Icon, title, hint, href, action } = {
-    bookmarks: {
-      Icon: FiBookmark,
-      title: all
-        ? t("아직 보관함이 비어 있어요", "Your collection is empty")
-        : t(
-            "이 카테고리에 저장한 상품이 없어요",
-            "Nothing saved in this category",
-          ),
-      hint: t(
-        "상품 상세에서 ‘보관함 저장’을 누르면 여기에 모아 볼 수 있어요.",
-        "Select “Save to collection” on a product page to find it here.",
-      ),
-      href: productListHref(category),
-      action: browse,
-    },
-    purchases: {
-      Icon: FiShoppingBag,
-      title: all
-        ? t("아직 구매한 상품이 없어요", "No purchases yet")
-        : t(
-            "이 카테고리에 구매한 상품이 없어요",
-            "No purchases in this category",
-          ),
-      hint: t(
-        "구매한 레시피는 여기에서 다시 확인할 수 있어요.",
-        "Find your purchased recipes here.",
-      ),
-      href: productListHref(category),
-      action: browse,
-    },
-    catalog: {
-      Icon: FiPackage,
-      title: all
-        ? t("아직 등록된 상품이 없어요", "No products yet")
-        : t(
-            "이 카테고리에 등록된 상품이 없어요",
-            "No products in this category",
-          ),
-      hint: all
-        ? t(
-            "새로운 상품이 등록되면 여기에 표시돼요.",
-            "New products will appear here.",
-          )
-        : t(
-            "전체 상품에서 다른 카테고리도 둘러보세요.",
-            "Browse all products to explore other categories.",
-          ),
-      href: all ? "/" : "/products",
-      action: all
-        ? t("홈으로 이동", "Go home")
-        : t("전체 상품 보기", "View all products"),
-    },
+  const { title, hint, href, action } =
+    kind !== "catalog"
+      ? {
+          title:
+            kind === "bookmarks"
+              ? t("저장된 상품이 없습니다", "No saved products")
+              : t("구매한 상품이 없습니다", "No purchases yet"),
+          hint: null,
+          href: productListHref(category),
+          action: browse,
+        }
+      : {
+          title: all
+            ? t("아직 등록된 상품이 없어요", "No products yet")
+            : t(
+                "이 카테고리에 등록된 상품이 없어요",
+                "No products in this category",
+              ),
+          hint: all
+            ? t(
+                "새로운 상품이 등록되면 여기에 표시돼요.",
+                "New products will appear here.",
+              )
+            : t(
+                "전체 상품에서 다른 카테고리도 둘러보세요.",
+                "Browse all products to explore other categories.",
+              ),
+          href: all ? "/" : "/products",
+          action: all
+            ? t("홈으로 이동", "Go home")
+            : t("전체 상품 보기", "View all products"),
+        };
+  const Icon = {
+    bookmarks: FiBookmark,
+    purchases: FiShoppingBag,
+    catalog: FiPackage,
   }[kind];
   const Heading = kind === "catalog" ? "h2" : "h3";
   return (
@@ -92,7 +75,7 @@ export default function EmptyProducts({
       </div>
       <div role="status">
         <Heading>{title}</Heading>
-        <p>{hint}</p>
+        {hint && <p>{hint}</p>}
       </div>
       <Link href={href}>
         {action}
