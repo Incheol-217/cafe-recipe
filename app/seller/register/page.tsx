@@ -1,6 +1,6 @@
 import { getMember } from "../../../lib/auth/member";
 import SellerForm from "../seller-form";
-export const metadata = { title: "판매자 등록 | Café Recipe" };
+export const metadata = { title: "판매자 등록" };
 export default async function Page() {
   const { db, user } = await getMember();
   if (!user) return <SellerForm member={null} />;

@@ -1,4 +1,4 @@
-# Cafe Recipe
+# Cafe Flavors
 
 카페 운영자와 레시피 개발자를 위한 레시피 거래 플랫폼입니다.
 

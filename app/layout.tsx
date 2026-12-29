@@ -1,3 +1,4 @@
+import { brandName } from "../lib/brand";
 import NavigationProgress from "./navigation-progress";
 import ScrollTop from "./scroll-top";
 import { LanguageProvider } from "./language";
@@ -9,7 +10,10 @@ import "./globals.css";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
 export const metadata: Metadata = {
-  title: "Café Recipe | 카페 레시피",
+  title: {
+    default: `${brandName} | 음료와 디저트 레시피 마켓`,
+    template: `%s | ${brandName}`,
+  },
   description: "음료와 디저트 레시피를 만나는 카페 레시피 마켓",
 };
 

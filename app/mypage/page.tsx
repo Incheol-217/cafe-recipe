@@ -6,7 +6,7 @@ import ProductCollection, { Bookmarks } from "./product-collection";
 import SalesReport from "../seller/sales-report";
 import Dashboard from "../seller/dashboard";
 import Account from "./account";
-export const metadata = { title: "마이페이지 | Café Recipe" };
+export const metadata = { title: "마이페이지" };
 export default async function Page({
   searchParams,
 }: {

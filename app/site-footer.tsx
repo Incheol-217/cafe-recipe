@@ -1,3 +1,4 @@
+import { brandName } from "../lib/brand";
 import { Wordmark } from "./wordmark";
 import { PolicyLinks } from "./policies/shared";
 import { Localized } from "./localized";
@@ -12,8 +13,8 @@ export default function SiteFooter() {
         <p>
           <Localized
             text={[
-              "카페레시피 스튜디오는 카페의 레시피를 만드는 사람과 찾는 사람을 연결합니다.",
-              "Café Recipe Studio connects café creators with people looking for their recipes.",
+              `${brandName} Studio는 음료와 디저트 레시피를 만드는 사람과 찾는 사람을 연결합니다.`,
+              `${brandName} Studio connects café creators with people looking for their recipes.`,
             ]}
           />
         </p>
@@ -21,11 +22,11 @@ export default function SiteFooter() {
         <small>
           <Localized
             text={[
-              "데모 회사 정보 · 카페레시피 스튜디오",
-              "Demo company information · Café Recipe Studio",
+              `데모 회사 정보 · ${brandName} Studio`,
+              `Demo company information · ${brandName} Studio`,
             ]}
           />{" "}
-          · hello@caferecipe.example
+          · hello@cafeflavors.example
         </small>
       </div>
     </footer>

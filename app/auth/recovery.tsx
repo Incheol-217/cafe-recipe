@@ -1,4 +1,5 @@
 "use client";
+import { Wordmark } from "../wordmark";
 import Link from "next/link";
 import { useState, useEffect, type FormEvent } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
@@ -135,8 +136,8 @@ export default function Recovery({ mode }: { mode: Mode }) {
   }
   return (
     <main className="auth-page">
-      <Link className="wordmark" href="/" aria-label={t("홈", "Home")}>
-        cafe <span>recipe</span>
+      <Link href="/" aria-label={t("홈", "Home")}>
+        <Wordmark />
       </Link>
       <h1>{title}</h1>
       {expired ? (

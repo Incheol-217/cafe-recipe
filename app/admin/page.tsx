@@ -22,8 +22,9 @@ import Controls, { type NoticeData } from "./controls";
 import styles from "./admin.module.css";
 import { PolicyLinks, FeeSummary } from "../policies/shared";
 
+import { brandName } from "../../lib/brand";
 export const metadata = {
-  title: "관리자 | Café Recipe",
+  title: "관리자",
   robots: { index: false, follow: false },
 };
 const menu = [
@@ -223,7 +224,7 @@ export default async function Page({ searchParams }: Props) {
     <div className={styles.shell}>
       <aside className={styles.side}>
         <Link href="/admin" className={styles.brand}>
-          cafe recipe <span>Admin</span>
+          {brandName} <span>Admin</span>
         </Link>
         <div className={styles.menu} role="navigation" aria-label="관리자 메뉴">
           {menu.map(([id, label, Icon]) => (

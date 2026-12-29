@@ -1,4 +1,5 @@
 "use client";
+import { brandName } from "../lib/brand";
 import Select from "./select";
 import { useState } from "react";
 import { FiChevronDown, FiSearch } from "react-icons/fi";
@@ -37,8 +38,8 @@ export default function NoticeList({
         <>
           <p className="notice-intro">
             {t(
-              "카페 레시피의 새 소식과 서비스 이용 안내를 확인하세요.",
-              "Find the latest Café Recipe news and service updates.",
+              `${brandName}의 새 소식과 서비스 이용 안내를 확인하세요.`,
+              `Find the latest ${brandName} news and service updates.`,
             )}
           </p>
           <div className="notice-toolbar">

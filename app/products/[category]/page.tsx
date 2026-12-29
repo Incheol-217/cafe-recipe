@@ -12,7 +12,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/products/[category]">) {
   const group = await getCategory(params);
-  return { title: labels[group][0] + " | Café Recipe" };
+  return { title: labels[group][0] };
 }
 export default async function CategoryPage({
   params,

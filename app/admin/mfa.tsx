@@ -1,4 +1,6 @@
 "use client";
+import { brandName } from "../../lib/brand";
+
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -32,13 +34,14 @@ export default function Mfa({ factor }: { factor?: string }) {
         if (
           f.status === "unverified" &&
           f.factor_type === "totp" &&
-          f.friendly_name === "Café Recipe Admin"
+          (f.friendly_name === `${brandName} Admin` ||
+            f.friendly_name === "Café Recipe Admin")
         )
           await auth.mfa.unenroll({ factorId: f.id });
       const result = await auth.mfa.enroll({
         factorType: "totp",
-        friendlyName: "Café Recipe Admin",
-        issuer: "Café Recipe",
+        friendlyName: `${brandName} Admin`,
+        issuer: brandName,
       });
       if (result.error) throw result.error;
       setSetup({ id: result.data.id, qr: qrImage(result.data.totp.qr_code) });

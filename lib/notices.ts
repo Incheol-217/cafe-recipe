@@ -1,4 +1,5 @@
 import "server-only";
+import { brandName } from "./brand";
 import { createClient } from "@supabase/supabase-js";
 import { authUrl, publicKey } from "./auth/config";
 import type { Pair } from "../app/catalog";
@@ -32,7 +33,14 @@ export async function listNotices(full: boolean): Promise<Notice[]> {
         date: new Date(n.published_at).toLocaleDateString("sv-SE", {
           timeZone: "Asia/Seoul",
         }),
-        title: [n.title_ko, n.title_en || n.title_ko],
+        title: [
+          n.title_ko === "카페 레시피 오픈 안내"
+            ? `${brandName} 오픈 안내`
+            : n.title_ko,
+          n.title_en === "Welcome to Café Recipe"
+            ? `Welcome to ${brandName}`
+            : n.title_en || n.title_ko,
+        ],
         body: [n.body_ko, n.body_en || n.body_ko],
       });
     if (!full || data.length < limit) return items;

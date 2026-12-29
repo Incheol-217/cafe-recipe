@@ -1,4 +1,5 @@
 "use client";
+import { brandName } from "../../lib/brand";
 import { useEffect } from "react";
 import { useLanguage } from "../language";
 import { titles, PolicyLinks, FeeSummary } from "./shared";
@@ -24,8 +25,8 @@ export default function Policies() {
         <h3>{t("제1조 목적", "1. Purpose")}</h3>
         <p>
           {t(
-            "이 약관은 Café Recipe가 제공하는 디지털 레시피 거래 서비스에서 회사와 회원의 권리, 의무 및 책임을 정합니다.",
-            "These terms define the rights and responsibilities of Café Recipe and its members on the digital recipe marketplace.",
+            `이 약관은 ${brandName}가 제공하는 디지털 레시피 거래 서비스에서 회사와 회원의 권리, 의무 및 책임을 정합니다.`,
+            `These terms define the rights and responsibilities of ${brandName} and its members on the digital recipe marketplace.`,
           )}
         </p>
         <h3>{t("제2조 서비스", "2. Services")}</h3>
@@ -62,7 +63,7 @@ export default function Policies() {
         <p>
           {t(
             "회사는 판매자와 구매자 간 거래를 중개합니다. 거래에 관한 분쟁이 발생하면 해결에 필요한 조치를 취하고 관계 법령에 따른 책임을 부담합니다.",
-            "Café Recipe facilitates transactions, assists with disputes and meets its responsibilities under applicable law.",
+            `${brandName} facilitates transactions, assists with disputes and meets its responsibilities under applicable law.`,
           )}
         </p>
       </section>

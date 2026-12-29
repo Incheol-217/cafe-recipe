@@ -1,4 +1,5 @@
 "use client";
+import { Wordmark } from "../wordmark";
 import { Agreements } from "../policies/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -319,8 +320,8 @@ export default function AuthForm({
   }
   return (
     <main className="auth-page">
-      <Link className="wordmark" href="/" aria-label={t("홈", "Home")}>
-        cafe <span>recipe</span>
+      <Link href="/" aria-label={t("홈", "Home")}>
+        <Wordmark />
       </Link>
       <h1>{title}</h1>
       <form onSubmit={submit}>

@@ -2,7 +2,7 @@ import CatalogPage from "../catalog-page";
 import { listNotices } from "../../lib/notices";
 import NoticeList from "../notice-list";
 import { Localized } from "../localized";
-export const metadata = { title: "공지사항 | Café Recipe" };
+export const metadata = { title: "공지사항" };
 export default async function NoticesPage() {
   const notices = await listNotices(true);
   return (

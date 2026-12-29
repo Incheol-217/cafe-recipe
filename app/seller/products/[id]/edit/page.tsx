@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { authUrl, publicKey } from "../../../../../lib/auth/config";
 import ProductForm from "../../new/product-form";
-export const metadata = { title: "판매 상품 수정 | Café Recipe" };
+export const metadata = { title: "판매 상품 수정" };
 export default async function EditProduct({
   params,
 }: {
