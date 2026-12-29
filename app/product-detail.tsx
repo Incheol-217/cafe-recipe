@@ -12,13 +12,9 @@ import { FiBookmark, FiChevronRight } from "react-icons/fi";
 import { labels, productListHref, type Product } from "./catalog";
 import { useLanguage } from "./language";
 
-export default function ProductDetail({
-  product,
-  memberId,
-}: {
-  product: Product;
-  memberId: string;
-}) {
+import { useCatalogSession } from "./catalog-session";
+export default function ProductDetail({ product }: { product: Product }) {
+  const { memberId } = useCatalogSession();
   const [lang] = useLanguage();
   const t = (ko: string, en: string) => (lang ? en : ko);
   const ids = useBookmarks(memberId);

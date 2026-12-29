@@ -1,29 +1,22 @@
-import { listNotices } from "../lib/notices";
-import type { ReactNode } from "react";
 import { headers } from "next/headers";
-import { listSellerProducts } from "../lib/catalog";
-import Home from "./home";
-import type { Group, Product } from "./catalog";
+import type { ReactNode } from "react";
+import { CatalogSession } from "./catalog-session";
+import SiteHeader from "./site-header";
+import SiteFooter from "./site-footer";
 
-export default async function CatalogPage(props: {
-  children?: ReactNode;
-  noticesPage?: boolean;
-  category?: Group;
-  product?: Product;
+export default async function CatalogPage({
+  active = "other",
+  children,
+}: {
+  active?: "home" | "products" | "notices" | "other";
+  children: ReactNode;
 }) {
   const memberId = (await headers()).get("x-cafe-member-id") ?? "";
-  const home =
-    !props.category && !props.children && !props.product && !props.noticesPage;
-  const [registeredProducts, notices] = await Promise.all([
-    home || props.category ? listSellerProducts(props.category ?? "all") : [],
-    home || props.noticesPage ? listNotices(!!props.noticesPage) : [],
-  ]);
   return (
-    <Home
-      notices={notices}
-      registeredProducts={registeredProducts}
-      {...props}
-      initialMemberId={memberId}
-    />
+    <CatalogSession initialMemberId={memberId}>
+      <SiteHeader active={active} />
+      {children}
+      <SiteFooter />
+    </CatalogSession>
   );
 }

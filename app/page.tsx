@@ -1,5 +1,9 @@
-import Home from "./catalog-page";
-
+import CatalogPage from "./catalog-page";
+import Home from "./home";
 export default function Page() {
-  return <Home />;
+  return (
+    <CatalogPage active="home">
+      <Home />
+    </CatalogPage>
+  );
 }

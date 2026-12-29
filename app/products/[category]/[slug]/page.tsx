@@ -1,6 +1,7 @@
 import { getSellerProduct } from "../../../../lib/catalog";
 import { notFound } from "next/navigation";
-import Home from "../../../catalog-page";
+import ProductDetail from "../../../product-detail";
+import CatalogPage from "../../../catalog-page";
 async function resolveProduct(
   params: PageProps<"/products/[category]/[slug]">["params"],
 ) {
@@ -16,5 +17,10 @@ export async function generateMetadata({
 export default async function Page({
   params,
 }: PageProps<"/products/[category]/[slug]">) {
-  return <Home product={await resolveProduct(params)} />;
+  const product = await resolveProduct(params);
+  return (
+    <CatalogPage>
+      <ProductDetail key={product.id} product={product} />
+    </CatalogPage>
+  );
 }

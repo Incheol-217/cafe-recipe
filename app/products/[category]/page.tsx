@@ -1,7 +1,6 @@
-import ProductList from "../product-list";
 import { notFound } from "next/navigation";
 import { groups, labels } from "../../catalog";
-import Home from "../../catalog-page";
+import Catalog from "../catalog";
 export function generateStaticParams() {
   return groups.filter((g) => g !== "all").map((category) => ({ category }));
 }
@@ -18,9 +17,5 @@ export async function generateMetadata({
 export default async function CategoryPage({
   params,
 }: PageProps<"/products/[category]">) {
-  return (
-    <ProductList>
-      <Home category={await getCategory(params)} />
-    </ProductList>
-  );
+  return <Catalog category={await getCategory(params)} />;
 }

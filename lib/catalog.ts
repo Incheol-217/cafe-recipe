@@ -48,9 +48,9 @@ async function readCatalog(query: URLSearchParams): Promise<SellerProduct[]> {
     ...(r.description !== undefined ? { description: r.description } : {}),
   }));
 }
-export async function listSellerProducts(group: Group) {
+export async function listSellerProducts(group: Group, maxItems?: number) {
   const result: SellerProduct[] = [];
-  const limit = 500;
+  const limit = maxItems ?? 500;
   const query = new URLSearchParams({
     select: columns,
     order: "created_at.desc,id.desc",
@@ -67,6 +67,7 @@ export async function listSellerProducts(group: Group) {
       ? "in.(" + visibleCategories.join(",") + ")"
       : "eq." + group,
   );
+  if (maxItems !== undefined) return readCatalog(query);
   while (true) {
     query.set("offset", String(result.length));
     const batch = await readCatalog(query);
