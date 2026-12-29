@@ -1,3 +1,4 @@
+import { readBookmarkIds } from "../lib/bookmark-ids";
 import { useEffect, useState } from "react";
 import { browserClient } from "../lib/auth/browser";
 
@@ -34,29 +35,16 @@ async function loadBookmarks(userId: string) {
       product_id,
     }));
     if (rows.length) {
-      const result = await db
-        .from("bookmarks")
-        .upsert(rows, {
-          onConflict: "user_id,product_id",
-          ignoreDuplicates: true,
-        });
+      const result = await db.from("bookmarks").upsert(rows, {
+        onConflict: "user_id,product_id",
+        ignoreDuplicates: true,
+      });
       if (result.error) throw result.error;
       for (const entry of legacy)
         if (available.has(entry.id)) localStorage.removeItem(entry.key);
     }
   }
-  const ids = new Set<string>();
-  for (let start = 0; ; start += 500) {
-    const { data, error } = await db
-      .from("bookmarks")
-      .select("product_id")
-      .eq("user_id", userId)
-      .order("product_id")
-      .range(start, start + 499);
-    if (error) throw error;
-    data.forEach((row) => ids.add(row.product_id));
-    if (data.length < 500) return ids;
-  }
+  return readBookmarkIds(db, userId);
 }
 
 export function useBookmarks(userId: string) {

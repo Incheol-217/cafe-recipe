@@ -2,9 +2,9 @@
 import { Agreements, FeeSummary } from "../policies/shared";
 import { FiInfo, FiArrowRight } from "react-icons/fi";
 import Select from "../select";
-import Loading from "../loading";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { browserClient } from "../../lib/auth/browser";
 import { useLanguage } from "../language";
 
@@ -26,57 +26,21 @@ const statuses = {
   rejected: ["신청 반려", "Application declined"],
 };
 
-export default function SellerForm() {
+export default function SellerForm({
+  member,
+  initialStatus = null,
+}: {
+  member: Member | null;
+  initialStatus?: Status | null;
+}) {
+  const router = useRouter();
   const [agreed, setAgreed] = useState(false);
   const [lang] = useLanguage();
   const t = (ko: string, en: string) => (lang ? en : ko);
-  const [member, setMember] = useState<Member | null>(null);
-  const [status, setStatus] = useState<Status | null>(null);
+  const [status, setStatus] = useState(initialStatus);
   const [type, setType] = useState("individual");
-  const [attempt, retry] = useState(0);
-  const [loadFailed, setLoadFailed] = useState(false);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      const db = browserClient();
-      const {
-        data: { user },
-        error,
-      } = await db.auth.getUser();
-      if (error || !user) throw Error();
-      const result = await db
-        .from("seller_applications")
-        .select("status")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      if (result.error) throw Error();
-      const settings = result.data
-        ? { data: null, error: null }
-        : await db
-            .from("member_settings")
-            .select("nickname,bank,account_number,account_holder")
-            .eq("user_id", user.id)
-            .maybeSingle();
-      if (settings.error) throw Error();
-      if (active) {
-        setMember({
-          settings: settings.data,
-          name: user.user_metadata.full_name || "",
-          email: user.email || "",
-          phone: user.user_metadata.contact_phone || "",
-        });
-        setStatus(result.data?.status ?? null);
-      }
-    }
-    load().catch(() => {
-      if (active) setLoadFailed(true);
-    });
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
   const settings = member?.settings;
   const hasAccount = Boolean(
     settings?.bank && settings.account_number && settings.account_holder,
@@ -112,8 +76,7 @@ export default function SellerForm() {
           terms_version: "application-v1",
         });
       if (error?.code === "23505") {
-        setMember(null);
-        retry((n) => n + 1);
+        router.refresh();
         return;
       }
       if (error) throw error;
@@ -130,7 +93,7 @@ export default function SellerForm() {
   return (
     <main className="seller-page">
       <h1>{t("판매자 등록", "Seller registration")}</h1>
-      {loadFailed ? (
+      {!member ? (
         <div role="alert">
           {t(
             "신청 정보를 불러오지 못했습니다.",
@@ -138,15 +101,12 @@ export default function SellerForm() {
           )}{" "}
           <button
             onClick={() => {
-              setLoadFailed(false);
-              retry((n) => n + 1);
+              router.refresh();
             }}
           >
             {t("다시 불러오기", "Retry")}
           </button>
         </div>
-      ) : !member ? (
-        <Loading />
       ) : status ? (
         <section role="status">
           <h2>{statuses[status][lang]}</h2>

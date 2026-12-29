@@ -1,5 +1,4 @@
 import { io } from "next/cache";
-import { Suspense } from "react";
 import Link from "next/link";
 import {
   FiArrowUpRight,
@@ -21,7 +20,6 @@ import { adminAccess } from "./access";
 import Mfa from "./mfa";
 import Controls, { type NoticeData } from "./controls";
 import styles from "./admin.module.css";
-import Loading from "../loading";
 import { PolicyLinks, FeeSummary } from "../policies/shared";
 
 export const metadata = {
@@ -206,7 +204,7 @@ function Entry({ tab, row: r }: { tab: Tab; row: Row }) {
   );
 }
 type Props = { searchParams: Promise<{ tab?: string; page?: string }> };
-async function Console({ searchParams }: Props) {
+export default async function Page({ searchParams }: Props) {
   await io();
   const { db, verified, factor } = await adminAccess();
   if (!verified) return <Mfa factor={factor} />;
@@ -328,12 +326,5 @@ async function Console({ searchParams }: Props) {
         )}
       </main>
     </div>
-  );
-}
-export default function Page(props: Props) {
-  return (
-    <Suspense fallback={<Loading />}>
-      <Console {...props} />
-    </Suspense>
   );
 }

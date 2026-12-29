@@ -5,7 +5,6 @@ import Link from "next/link";
 import EmptyProducts from "../empty-products";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { useBookmarks } from "../bookmarks";
-import Loading from "../loading";
 import { useState } from "react";
 import {
   groups,
@@ -20,14 +19,16 @@ import { mediaUrl } from "../product-media";
 const pageSize = 12;
 export function Bookmarks({
   memberId,
+  initialIds,
   registered,
 }: {
   memberId: string;
+  initialIds: Set<string> | null;
   registered: Product[];
 }) {
   const [lang] = useLanguage();
-  const saved = useBookmarks(memberId);
-  if (saved === undefined) return <Loading />;
+  const updated = useBookmarks(memberId);
+  const saved = updated === undefined ? initialIds : updated;
   if (saved === null)
     return (
       <p role="alert">

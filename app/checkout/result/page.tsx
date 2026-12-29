@@ -7,7 +7,7 @@ import { FiCheck, FiArrowRight, FiAlertCircle } from "react-icons/fi";
 import { RecipeLinks } from "../../recipe-actions";
 import { mediaUrl } from "../../product-media";
 import { useLanguage } from "../../language";
-import Loading from "../../loading";
+import Loading from "../../loading-spinner";
 import styles from "./result.module.css";
 
 type Receipt = {

@@ -2,7 +2,8 @@ import NavigationProgress from "./navigation-progress";
 import ScrollTop from "./scroll-top";
 import { LanguageProvider } from "./language";
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
+import Loading from "./loading-spinner";
+import { Suspense, type CSSProperties } from "react";
 import { lightOriginTheme } from "@montage-ui/theme";
 import "./globals.css";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ko" style={tokens}>
       <body>
         <LanguageProvider>
-          {children}
+          <Suspense fallback={<Loading />}>{children}</Suspense>
           <ScrollTop />
           <NavigationProgress />
         </LanguageProvider>

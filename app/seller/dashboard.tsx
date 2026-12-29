@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { browserClient } from "../../lib/auth/browser";
 import Image from "next/image";
-import SellerEditor from "./edit/seller-editor";
+import SellerEditor, { type Profile } from "./edit/seller-editor";
 import { mediaUrl } from "../product-media";
 import Link from "next/link";
 import { FiChevronRight } from "react-icons/fi";
@@ -28,7 +28,7 @@ export default function Dashboard({
   nickname,
 }: {
   nickname: string;
-  seller: { status: keyof typeof states } | null;
+  seller: (Profile & { status: keyof typeof states }) | null;
   products: Product[];
 }) {
   const [lang] = useLanguage();
@@ -77,7 +77,7 @@ export default function Dashboard({
     <main className="seller-page sales-dashboard">
       <h1>{t("판매 관리", "Sales management")}</h1>
       {approved ? (
-        <SellerEditor nickname={nickname} />
+        <SellerEditor profile={seller} nickname={nickname} />
       ) : (
         <section>
           <h2>{t("판매자 정보", "Seller information")}</h2>

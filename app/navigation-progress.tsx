@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useOptimistic } from "react";
-import Loading from "./loading";
+import Loading from "./loading-spinner";
 
 export default function NavigationProgress() {
   // Next dispatches the start hook inside its React transition. Optimistic

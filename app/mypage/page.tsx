@@ -1,7 +1,6 @@
 import { visibleCategories } from "../catalog";
-import { io } from "next/cache";
-import { cookies } from "next/headers";
-import { authUrl, publicKey } from "../../lib/auth/config";
+import { getMember } from "../../lib/auth/member";
+import { readBookmarkIds } from "../../lib/bookmark-ids";
 import { listSellerProducts } from "../../lib/catalog";
 import ProductCollection, { Bookmarks } from "./product-collection";
 import SalesReport from "../seller/sales-report";
@@ -20,20 +19,7 @@ export default async function Page({
     page?: string;
   }>;
 }) {
-  await io();
-  const { createServerClient } = await import("@supabase/ssr");
-  const jar = await cookies();
-  const db = createServerClient(authUrl, publicKey, {
-    cookies: {
-      getAll: () => jar.getAll(),
-      setAll: () => {
-        /* The proxy refreshes the session before this page renders. */
-      },
-    },
-  });
-  const {
-    data: { user },
-  } = await db.auth.getUser();
+  const { db, user } = await getMember();
   if (!user) return null;
   const { tab, view, ...query } = await searchParams;
   const log = query.section === "log";
@@ -61,7 +47,10 @@ export default async function Page({
     throw new Error("Could not load account settings");
   const { data: seller, error } = await db
     .from("seller_applications")
-    .select("status")
+    .select(
+      "status,user_id,seller_type,company_name,representative,business_number",
+    )
+    .eq("user_id", user.id)
     .maybeSingle();
   if (error) throw new Error("Could not load seller status");
   const reporting =
@@ -94,6 +83,13 @@ export default async function Page({
           .order("paid_at", { ascending: false })
       : null;
   if (purchases?.error) throw Error("Could not load purchases");
+  const collection =
+    tab === "bookmarks"
+      ? await Promise.all([
+          listSellerProducts("all"),
+          readBookmarkIds(db, user.id).catch(() => null),
+        ])
+      : null;
   return (
     <Account
       tab={tab}
@@ -130,10 +126,11 @@ export default async function Page({
               !visibleCategories.some((category) => category === row.category),
           }))}
         />
-      ) : tab === "bookmarks" ? (
+      ) : collection ? (
         <Bookmarks
           memberId={user.id}
-          registered={await listSellerProducts("all")}
+          registered={collection[0]}
+          initialIds={collection[1]}
         />
       ) : (
         <Dashboard
