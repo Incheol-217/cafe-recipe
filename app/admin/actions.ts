@@ -2,7 +2,7 @@
 import { adminAccess } from "./access";
 import { createClient } from "@supabase/supabase-js";
 import { authUrl } from "../../lib/auth/config";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 export async function manage(action: string, fields: FormData) {
   const { db, verified } = await adminAccess();
   if (
@@ -39,6 +39,9 @@ export async function manage(action: string, fields: FormData) {
     const result = await server.auth.admin.deleteUser(id);
     if (result.error) return false;
   }
+  updateTag(
+    ["publish", "edit", "remove"].includes(action) ? "notices" : "catalog",
+  );
   revalidatePath("/admin");
   revalidatePath("/notices");
   revalidatePath("/");

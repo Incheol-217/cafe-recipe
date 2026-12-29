@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife, cacheTag, io } from "next/cache";
 import { brandName } from "./brand";
 import { createClient } from "@supabase/supabase-js";
 import { authUrl, publicKey } from "./auth/config";
@@ -12,6 +13,14 @@ export type Notice = {
   body: Pair;
 };
 export async function listNotices(full: boolean): Promise<Notice[]> {
+  await io();
+  return readNotices(full);
+}
+
+async function readNotices(full: boolean): Promise<Notice[]> {
+  "use cache";
+  cacheLife({ stale: 0, revalidate: 30, expire: 60 });
+  cacheTag("notices");
   const db = createClient(authUrl, publicKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });

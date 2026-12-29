@@ -22,12 +22,22 @@ export async function proxy(request: NextRequest) {
     );
     return finish(undefined, headers);
   }
-  const {
-    data: { user },
-  } = await auth.getUser();
-  if (!user || !isMember(user)) return finish("/login");
   const { data } = await auth.getClaims();
-  if (!hasPasswordLogin(data?.claims.amr)) return finish("/signup");
+  const claims = data?.claims;
+  if (!claims?.email) return finish("/login");
+  if (!hasPasswordLogin(claims.amr)) return finish("/signup");
+
+  // These pages fetch the live user in getMember before reading any account data.
+  if (
+    request.nextUrl.pathname !== "/mypage" &&
+    request.nextUrl.pathname !== "/seller/register"
+  ) {
+    const {
+      data: { user },
+    } = await auth.getUser();
+    if (!user || !isMember(user) || user.id !== claims.sub)
+      return finish("/login");
+  }
   if (
     request.nextUrl.pathname === "/admin" ||
     request.nextUrl.pathname.startsWith("/admin/")
@@ -35,24 +45,23 @@ export async function proxy(request: NextRequest) {
     const { data: admin } = await client
       .from("admin_users")
       .select("role")
-      .eq("user_id", user.id)
+      .eq("user_id", claims.sub)
       .maybeSingle();
     if (admin?.role !== "super_admin") return finish("/mypage");
   }
   if (
-    (request.nextUrl.pathname === "/seller/edit" ||
-      request.nextUrl.pathname.startsWith("/seller/products/")) &&
-    user
+    request.nextUrl.pathname === "/seller/edit" ||
+    request.nextUrl.pathname.startsWith("/seller/products/")
   ) {
     const { data: seller } = await client
       .from("seller_applications")
       .select("status")
-      .eq("user_id", user.id)
+      .eq("user_id", claims.sub)
       .maybeSingle();
     if (seller?.status !== "approved") return finish("/seller");
   }
   const headers = new Headers(request.headers);
-  headers.set("x-cafe-member-id", user.id);
+  headers.set("x-cafe-member-id", claims.sub);
   return finish(undefined, headers);
 }
 export const config = {

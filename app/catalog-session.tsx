@@ -11,8 +11,6 @@ import { hasPasswordLogin, isMember } from "../lib/auth/config";
 
 type Session = {
   memberId: string;
-  page: number;
-  setPage: (value: number) => void;
 };
 const Context = createContext<Session | null>(null);
 export function useCatalogSession() {
@@ -28,7 +26,6 @@ export function CatalogSession({
   children: ReactNode;
 }) {
   const [memberId, setMemberId] = useState(initialMemberId);
-  const [page, setPage] = useState(1);
   useEffect(() => {
     let generation = 0;
     const auth = browserAuth();
@@ -56,9 +53,5 @@ export function CatalogSession({
     };
   }, []);
 
-  return (
-    <Context.Provider value={{ memberId, page, setPage }}>
-      {children}
-    </Context.Provider>
-  );
+  return <Context.Provider value={{ memberId }}>{children}</Context.Provider>;
 }

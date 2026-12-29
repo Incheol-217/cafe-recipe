@@ -1,12 +1,71 @@
-import { visibleCategories } from "../catalog";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { visibleCategories, type Product } from "../catalog";
 import { getMember } from "../../lib/auth/member";
 import { readBookmarkIds } from "../../lib/bookmark-ids";
-import { listSellerProducts } from "../../lib/catalog";
 import ProductCollection, { Bookmarks } from "./product-collection";
 import SalesReport from "../seller/sales-report";
 import Dashboard from "../seller/dashboard";
 import Account from "./account";
 export const metadata = { title: "마이페이지" };
+
+type CollectionRow = {
+  id: string;
+  title: string;
+  category: Product["group"];
+  cover_path: string | null;
+  delisted?: boolean;
+};
+
+function collectionItem(row: CollectionRow) {
+  return {
+    id: row.id,
+    name: [row.title, row.title] as const,
+    group: row.category,
+    coverPath: row.cover_path,
+    photo: ({ drink: "latte", bean: "beans", dessert: "cake" } as const)[
+      row.category
+    ],
+    delisted:
+      row.delisted ||
+      !visibleCategories.some((category) => category === row.category),
+  };
+}
+
+async function readCollection(db: SupabaseClient, memberId: string) {
+  const ids = await readBookmarkIds(db, memberId);
+  const keys = [...ids];
+  const rows: (CollectionRow & { created_at: string })[] = [];
+  // Bound both the PostgREST URL length and concurrent requests for large collections.
+  const batchSize = 100;
+  for (let start = 0; start < keys.length; start += batchSize * 4) {
+    const requests = [];
+    for (
+      let offset = start;
+      offset < Math.min(keys.length, start + batchSize * 4);
+      offset += batchSize
+    ) {
+      requests.push(
+        db
+          .from("product_catalog")
+          .select("id,title,category,cover_path,created_at")
+          .in("category", visibleCategories)
+          .in("id", keys.slice(offset, offset + batchSize)),
+      );
+    }
+    for (const { data, error } of await Promise.all(requests)) {
+      if (error) throw error;
+      rows.push(...data);
+    }
+  }
+  // PostgREST returns UTC timestamps. Preserve sub-millisecond precision across batches.
+  rows.sort((a, b) => {
+    if (a.created_at !== b.created_at)
+      return a.created_at < b.created_at ? 1 : -1;
+    return b.id.localeCompare(a.id);
+  });
+  return { ids, products: rows.map(collectionItem) };
+}
+
 export default async function Page({
   searchParams,
 }: {
@@ -19,9 +78,10 @@ export default async function Page({
     page?: string;
   }>;
 }) {
-  const { db, user } = await getMember();
-  if (!user) return null;
-  const { tab, view, ...query } = await searchParams;
+  const [{ db, user }, { tab, view, ...query }] = await Promise.all([
+    getMember(),
+    searchParams,
+  ]);
   const log = query.section === "log";
   const category = visibleCategories.find((c) => c === query.category) ?? "";
   const period = /^\d{4}-(0[1-9]|1[0-2])$/.test(query.period ?? "")
@@ -31,28 +91,55 @@ export default async function Page({
     1000000,
     Math.max(1, parseInt(query.page ?? "", 10) || 1),
   );
-  const [settings, withdrawal] = await Promise.all([
-    db
-      .from("member_settings")
-      .select("nickname,avatar,bank,account_number,account_holder")
-      .eq("user_id", user.id)
-      .maybeSingle(),
-    db
-      .from("member_withdrawal_requests")
-      .select("user_id")
-      .eq("user_id", user.id)
-      .maybeSingle(),
-  ]);
-  if (settings.error || withdrawal.error)
+  // Unknown tabs render the account information panel, just like the default tab.
+  const info = ![
+    "sales",
+    "bookmarks",
+    "purchases",
+    "password",
+    "withdraw",
+  ].includes(tab ?? "");
+  const profile = info
+    ? db
+        .from("member_settings")
+        .select("nickname,avatar,bank,account_number,account_holder")
+    : tab === "sales"
+      ? db.from("member_settings").select("nickname")
+      : null;
+  const [settings, withdrawal, application, purchases, collection] =
+    await Promise.all([
+      profile?.eq("user_id", user.id).maybeSingle(),
+      tab === "withdraw"
+        ? db
+            .from("member_withdrawal_requests")
+            .select("user_id")
+            .eq("user_id", user.id)
+            .maybeSingle()
+        : null,
+      tab === "sales"
+        ? db
+            .from("seller_applications")
+            .select(
+              "status,user_id,seller_type,company_name,representative,business_number",
+            )
+            .eq("user_id", user.id)
+            .maybeSingle()
+        : null,
+      tab === "purchases"
+        ? db
+            .from("purchased_products")
+            .select("id,title,category,cover_path,delisted")
+            .order("paid_at", { ascending: false })
+        : null,
+      tab === "bookmarks"
+        ? readCollection(db, user.id).catch(() => null)
+        : null,
+    ]);
+  if (settings?.error || withdrawal?.error)
     throw new Error("Could not load account settings");
-  const { data: seller, error } = await db
-    .from("seller_applications")
-    .select(
-      "status,user_id,seller_type,company_name,representative,business_number",
-    )
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (error) throw new Error("Could not load seller status");
+  if (purchases?.error) throw Error("Could not load purchases");
+  if (application?.error) throw new Error("Could not load seller status");
+  const seller = application?.data ?? null;
   const reporting =
     tab === "sales" && view === "report" && seller?.status === "approved";
   const [report, history] = await Promise.all([
@@ -75,29 +162,14 @@ export default async function Page({
           .order("created_at", { ascending: false })
       : { data: [], error: null };
   if (products.error) throw new Error("Could not load seller products");
-  const purchases =
-    tab === "purchases"
-      ? await db
-          .from("purchased_products")
-          .select("id,title,category,cover_path,delisted")
-          .order("paid_at", { ascending: false })
-      : null;
-  if (purchases?.error) throw Error("Could not load purchases");
-  const collection =
-    tab === "bookmarks"
-      ? await Promise.all([
-          listSellerProducts("all"),
-          readBookmarkIds(db, user.id).catch(() => null),
-        ])
-      : null;
   return (
     <Account
       tab={tab}
       email={user.email!}
       pendingEmail={user.new_email || ""}
       id={user.id}
-      settings={settings.data ?? {}}
-      requested={!!withdrawal.data}
+      settings={settings?.data ?? {}}
+      requested={!!withdrawal?.data}
     >
       {report ? (
         <SalesReport
@@ -109,36 +181,20 @@ export default async function Page({
           page={page}
         />
       ) : purchases ? (
-        <ProductCollection
-          products={purchases.data.map((row) => ({
-            id: row.id,
-            name: [row.title, row.title] as const,
-            group: row.category,
-            coverPath: row.cover_path,
-            photo:
-              row.category === "drink"
-                ? "latte"
-                : row.category === "bean"
-                  ? "beans"
-                  : "cake",
-            delisted:
-              row.delisted ||
-              !visibleCategories.some((category) => category === row.category),
-          }))}
-        />
-      ) : collection ? (
+        <ProductCollection products={purchases.data.map(collectionItem)} />
+      ) : tab === "bookmarks" ? (
         <Bookmarks
           memberId={user.id}
-          registered={collection[0]}
-          initialIds={collection[1]}
+          registered={collection?.products ?? []}
+          initialIds={collection?.ids ?? null}
         />
-      ) : (
+      ) : tab === "sales" ? (
         <Dashboard
-          nickname={settings.data?.nickname ?? ""}
+          nickname={settings?.data?.nickname ?? ""}
           seller={seller}
           products={products.data ?? []}
         />
-      )}
+      ) : null}
     </Account>
   );
 }

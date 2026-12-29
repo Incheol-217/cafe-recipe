@@ -5,7 +5,7 @@ import Link from "next/link";
 import { FiCheck, FiArrowRight, FiAlertCircle } from "react-icons/fi";
 
 import { RecipeLinks } from "../../recipe-actions";
-import { mediaUrl } from "../../product-media";
+import { mediaUrl, optimizeMedia } from "../../product-media";
 import { useLanguage } from "../../language";
 import Loading from "../../loading-spinner";
 import styles from "./result.module.css";
@@ -111,7 +111,7 @@ export default function Result() {
                     alt=""
                     width={72}
                     height={72}
-                    unoptimized
+                    unoptimized={!optimizeMedia}
                   />
                 )}
                 <div>

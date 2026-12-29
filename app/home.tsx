@@ -1,10 +1,12 @@
 import "server-only";
+import { Suspense } from "react";
+import Loading from "./loading-spinner";
 import Image from "next/image";
 import Link from "next/link";
 import { FiArrowRight, FiChevronRight } from "react-icons/fi";
-import { listSellerProducts } from "../lib/catalog";
-import { listNotices, type Notice } from "../lib/notices";
-import { groups, labels, type Group, type Product } from "./catalog";
+import { getCatalogPage } from "../lib/catalog";
+import { listNotices } from "../lib/notices";
+import { groups, labels, type Group } from "./catalog";
 import { Localized } from "./localized";
 import { ShelfLink } from "./shelf-link";
 import { ProductCards } from "./product-cards";
@@ -20,7 +22,8 @@ function MainBanner() {
           width={1080}
           height={771}
           preload
-          unoptimized
+          sizes="(max-width: 680px) 100vw, 70vw"
+          quality={85}
         />
       </div>
       <div className="hero-copy">
@@ -45,13 +48,8 @@ function MainBanner() {
     </section>
   );
 }
-function ProductSection({
-  group,
-  products,
-}: {
-  group: Group;
-  products: Product[];
-}) {
+async function ProductSection({ group }: { group: Group }) {
+  const { products } = await getCatalogPage(group);
   return (
     <section className="shelf" id={group === "all" ? "latest" : group}>
       <div className="heading">
@@ -60,11 +58,12 @@ function ProductSection({
         </h2>
         <ShelfLink group={group} />
       </div>
-      <ProductCards products={products} />
+      <ProductCards products={products.slice(0, 5)} />
     </section>
   );
 }
-function NoticeSection({ notices }: { notices: Notice[] }) {
+async function NoticeSection() {
+  const notices = await listNotices(false);
   return (
     <section id="notices" className="shelf notices">
       <div className="heading">
@@ -80,19 +79,25 @@ function NoticeSection({ notices }: { notices: Notice[] }) {
     </section>
   );
 }
-export default async function Home() {
-  const [shelves, notices] = await Promise.all([
-    Promise.all(groups.map((group) => listSellerProducts(group, 5))),
-    listNotices(false),
-  ]);
+export default function Home() {
   return (
     <main>
       <MainBanner />
       <div className="wrap">
-        {groups.map((group, i) => (
-          <ProductSection key={group} group={group} products={shelves[i]} />
-        ))}
-        <NoticeSection notices={notices} />
+        <Suspense
+          fallback={
+            <div className="min-h-[60svh]">
+              <Loading />
+            </div>
+          }
+        >
+          {groups.map((group) => (
+            <ProductSection key={group} group={group} />
+          ))}
+          <Suspense fallback={null}>
+            <NoticeSection />
+          </Suspense>
+        </Suspense>
       </div>
     </main>
   );

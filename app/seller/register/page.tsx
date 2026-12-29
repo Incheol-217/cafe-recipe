@@ -3,7 +3,6 @@ import SellerForm from "../seller-form";
 export const metadata = { title: "판매자 등록" };
 export default async function Page() {
   const { db, user } = await getMember();
-  if (!user) return <SellerForm member={null} />;
   const result = await db
     .from("seller_applications")
     .select("status")

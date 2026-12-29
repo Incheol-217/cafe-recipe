@@ -3,7 +3,7 @@ import RecipeActions from "./recipe-actions";
 import { useBookmarks, changeBookmark } from "./bookmarks";
 import { FiUser } from "react-icons/fi";
 
-import { mediaUrl } from "./product-media";
+import { mediaUrl, optimizeMedia } from "./product-media";
 import Image from "next/image";
 import ProductGallery from "./product-gallery";
 import Link from "next/link";
@@ -69,7 +69,7 @@ export default function ProductDetail({ product }: { product: Product }) {
           <div className="detail-image">
             <Image
               src={photo}
-              unoptimized={!!uploaded}
+              unoptimized={!!uploaded && !optimizeMedia}
               fill
               sizes="(max-width: 680px) calc(100vw - 32px), (max-width: 1112px) 52vw, 540px"
               alt={title}

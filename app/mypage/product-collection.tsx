@@ -5,7 +5,8 @@ import Link from "next/link";
 import EmptyProducts from "../empty-products";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { useBookmarks } from "../bookmarks";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   groups,
   labels,
@@ -14,9 +15,13 @@ import {
   type Product,
 } from "../catalog";
 import { useLanguage } from "../language";
-import { mediaUrl } from "../product-media";
+import { mediaUrl, optimizeMedia } from "../product-media";
 
 const pageSize = 12;
+type CollectionProduct = Pick<
+  Product,
+  "id" | "name" | "group" | "coverPath" | "photo"
+> & { delisted?: boolean };
 export function Bookmarks({
   memberId,
   initialIds,
@@ -24,12 +29,20 @@ export function Bookmarks({
 }: {
   memberId: string;
   initialIds: Set<string> | null;
-  registered: Product[];
+  registered: CollectionProduct[];
 }) {
   const [lang] = useLanguage();
   const updated = useBookmarks(memberId);
   const saved = updated === undefined ? initialIds : updated;
-  if (saved === null)
+  const router = useRouter();
+  // Legacy migration or a change on another device can introduce IDs after SSR.
+  // Compare to all queried IDs, including hidden or delisted products.
+  const needsRefresh =
+    updated && (!initialIds || [...updated].some((id) => !initialIds.has(id)));
+  useEffect(() => {
+    if (needsRefresh) router.refresh();
+  }, [needsRefresh, updated, router]);
+  if (saved === null || initialIds === null)
     return (
       <p role="alert">
         {lang
@@ -50,10 +63,7 @@ export default function ProductCollection({
   products,
   bookmarks = false,
 }: {
-  products: readonly (Pick<
-    Product,
-    "id" | "name" | "group" | "coverPath" | "photo"
-  > & { delisted?: boolean })[];
+  products: readonly CollectionProduct[];
   bookmarks?: boolean;
 }) {
   const [lang] = useLanguage();
@@ -117,7 +127,7 @@ export default function ProductCollection({
                       }
                       alt=""
                       fill
-                      unoptimized={!!cover}
+                      unoptimized={!!cover && !optimizeMedia}
                       sizes="(max-width:680px) 45vw, (max-width:960px) 30vw, 200px"
                     />
                   </span>

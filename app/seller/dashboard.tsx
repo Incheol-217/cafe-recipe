@@ -1,11 +1,12 @@
 "use client";
+import { refreshCatalog } from "../catalog-actions";
 import { FeeSummary } from "../policies/shared";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { browserClient } from "../../lib/auth/browser";
 import Image from "next/image";
 import SellerEditor, { type Profile } from "./edit/seller-editor";
-import { mediaUrl } from "../product-media";
+import { mediaUrl, optimizeMedia } from "../product-media";
 import Link from "next/link";
 import { FiChevronRight } from "react-icons/fi";
 import { productListHref, type Group } from "../catalog";
@@ -59,6 +60,9 @@ export default function Dashboard({
         .select("id")
         .single();
       if (error) throw error;
+      await refreshCatalog().catch((error) =>
+        console.warn("Catalog refresh failed", error),
+      );
       window.alert(t("상품을 삭제했습니다.", "Product deleted."));
     } catch {
       window.alert(
@@ -142,7 +146,7 @@ export default function Dashboard({
                         }
                         alt=""
                         fill
-                        unoptimized={!!p.cover_path}
+                        unoptimized={!!p.cover_path && !optimizeMedia}
                         sizes="(max-width:680px) 48vw, (max-width:960px) 32vw, 260px"
                       />
                     </Link>

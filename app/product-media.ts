@@ -14,6 +14,10 @@ export const fileLimit = 50 * 1024 * 1024;
 export function mediaExtension(file: File) {
   return extensions[file.type];
 }
+// Local Supabase runs on loopback. Keep Next's private IP protection enabled.
+export const optimizeMedia =
+  process.env.NEXT_PUBLIC_SUPABASE_URL?.startsWith("https://");
+
 export function mediaUrl(path: string) {
   return (
     process.env.NEXT_PUBLIC_SUPABASE_URL +

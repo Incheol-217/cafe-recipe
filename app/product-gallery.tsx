@@ -1,6 +1,6 @@
 "use client";
 
-import { mediaUrl } from "./product-media";
+import { mediaUrl, optimizeMedia } from "./product-media";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { FiChevronLeft, FiChevronRight, FiPlay, FiX } from "react-icons/fi";
@@ -85,7 +85,7 @@ export default function ProductGallery({ product }: { product: Product }) {
             >
               <Image
                 src={item.thumbnail}
-                unoptimized
+                unoptimized={!optimizeMedia}
                 alt=""
                 fill
                 sizes="(max-width: 1100px) 20vw, 200px"

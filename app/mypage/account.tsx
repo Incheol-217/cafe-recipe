@@ -1,4 +1,5 @@
 "use client";
+import { refreshCatalog } from "../catalog-actions";
 
 import FilePicker from "../file-picker";
 import Image from "next/image";
@@ -437,6 +438,10 @@ function Panel({
             { onConflict: "user_id", defaultToNull: false },
           );
         if (error) throw error;
+        if (edit === "nickname")
+          await refreshCatalog().catch((error) =>
+            console.warn("Catalog refresh failed", error),
+          );
         setValues({ ...values, ...patch });
         setDraftPhoto("");
         setEdit("");

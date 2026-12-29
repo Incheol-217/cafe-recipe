@@ -9,26 +9,33 @@ import {
   type Group,
   type Product,
 } from "../catalog";
-import { useCatalogSession } from "../catalog-session";
+import { useRouter } from "next/navigation";
 import { useLanguage } from "../language";
 import EmptyProducts from "../empty-products";
 import { ProductCards } from "../product-cards";
 export default function CatalogList({
   products,
   category,
+  total,
+  page: activePage,
+  pageSize,
 }: {
   products: Product[];
   category: Group;
+  total: number;
+  page: number;
+  pageSize: number;
 }) {
   const [lang] = useLanguage();
   const t = (ko: string, en: string) => (lang ? en : ko);
-  const { page, setPage } = useCatalogSession();
+  const router = useRouter();
   const catalogHeading = useRef<HTMLHeadingElement>(null);
-  const pageSize = 20;
-  const totalPages = Math.ceil(products.length / pageSize);
-  const activePage = Math.min(page, totalPages) || 1;
+  const totalPages = Math.ceil(total / pageSize);
+  const firstPage = Math.max(1, Math.min(activePage - 2, totalPages - 4));
   function changePage(next: number) {
-    setPage(next);
+    if (next === activePage) return;
+    const url = productListHref(category) + (next === 1 ? "" : "?page=" + next);
+    router.push(url, { scroll: false });
     catalogHeading.current?.focus({ preventScroll: true });
     catalogHeading.current?.scrollIntoView({ block: "start" });
   }
@@ -56,21 +63,16 @@ export default function CatalogList({
       {products.length ? (
         <>
           <p className="result-count">
-            {t("상품", "Products")} {products.length}
+            {t("상품", "Products")} {total}
           </p>
-          <ProductCards
-            products={products.slice(
-              (activePage - 1) * pageSize,
-              activePage * pageSize,
-            )}
-          />
+          <ProductCards products={products} />
         </>
       ) : (
         <EmptyProducts kind="catalog" category={category} />
       )}
       {totalPages > 1 && (
         <div
-          className="pagination"
+          className="pagination flex-wrap"
           role="navigation"
           aria-label={t("상품 목록 페이지", "Product pages")}
         >
@@ -81,7 +83,10 @@ export default function CatalogList({
           >
             <FiChevronLeft aria-hidden="true" />
           </button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+          {Array.from(
+            { length: Math.min(totalPages, 5) },
+            (_, i) => firstPage + i,
+          ).map((n) => (
             <button
               key={n}
               aria-current={activePage === n ? "page" : undefined}

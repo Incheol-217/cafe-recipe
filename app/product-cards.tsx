@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { mediaUrl } from "./product-media";
+import { mediaUrl, optimizeMedia } from "./product-media";
 import { productHref, type Product } from "./catalog";
 import { Localized, LocalizedPrice } from "./localized";
 export function ProductCards({ products }: { products: readonly Product[] }) {
@@ -18,7 +18,7 @@ export function ProductCards({ products }: { products: readonly Product[] }) {
         <Link className="card" key={productHref(p)} href={productHref(p)}>
           <span className="thumb">
             <Image
-              unoptimized={!!p.coverPath}
+              unoptimized={!!p.coverPath && !optimizeMedia}
               src={
                 p.coverPath
                   ? mediaUrl(p.coverPath)
@@ -26,7 +26,7 @@ export function ProductCards({ products }: { products: readonly Product[] }) {
               }
               alt=""
               fill
-              sizes="(max-width: 680px) 45vw, (max-width: 1200px) 30vw, 350px"
+              sizes="(max-width: 680px) 45vw, (max-width: 960px) 30vw, 252px"
             />
           </span>
           <small>{p.seller}</small>

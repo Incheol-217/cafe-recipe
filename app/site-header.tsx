@@ -29,10 +29,11 @@ export default function SiteHeader({
 }: {
   active: "home" | "products" | "notices" | "other";
 }) {
-  const { memberId, setPage } = useCatalogSession();
+  const [menu, setMenu] = useState("");
+  const { memberId } = useCatalogSession();
   const [adminId, setAdminId] = useState("");
   useEffect(() => {
-    if (!memberId) return;
+    if (!memberId || menu !== "account") return;
     let active = true;
     void browserClient()
       .from("admin_users")
@@ -45,7 +46,7 @@ export default function SiteHeader({
     return () => {
       active = false;
     };
-  }, [memberId]);
+  }, [memberId, menu]);
   const logoutDialog = useRef<HTMLDialogElement>(null);
   const [logoutError, setLogoutError] = useState(false);
 
@@ -58,11 +59,10 @@ export default function SiteHeader({
       return;
     setLogoutError(false);
     progress.showModal();
-    const [result] = await Promise.allSettled([
-      browserAuth().signOut({ scope: "local" }),
-      new Promise<void>((resolve) => window.setTimeout(resolve, 1000)),
-    ]);
-    if (result.status === "rejected" || result.value.error) {
+    try {
+      const { error } = await browserAuth().signOut({ scope: "local" });
+      if (error) throw error;
+    } catch {
       progress.close();
       setLogoutError(true);
       return;
@@ -74,7 +74,6 @@ export default function SiteHeader({
   const [lang, setLang] = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [mobile, setMobile] = useState(false);
-  const [menu, setMenu] = useState("");
   const header = useRef<HTMLElement>(null);
   const t = (ko: string, en: string) => (lang ? en : ko);
   useEffect(() => {
@@ -166,7 +165,6 @@ export default function SiteHeader({
                 onClick={() => {
                   setMenu("");
                   setMobile(false);
-                  setPage(1);
                 }}
               >
                 {t("상품목록", "Products")}

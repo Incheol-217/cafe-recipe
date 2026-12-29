@@ -1,4 +1,5 @@
 "use client";
+import { refreshCatalog } from "../../../catalog-actions";
 import { Agreements } from "../../../policies/shared";
 import Select from "../../../select";
 import Image from "next/image";
@@ -193,6 +194,9 @@ export default function ProductForm({
       setFailed(true);
       return;
     }
+    await refreshCatalog().catch((error) =>
+      console.warn("Catalog refresh failed", error),
+    );
     if (!product) {
       // Next.js can preserve this page, including file picker previews, across navigation.
       setNewPdfs([]);

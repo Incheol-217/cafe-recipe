@@ -239,20 +239,24 @@ export async function POST(req: NextRequest) {
   }
   const { id, action } = input;
   if (!uuid.test(id) || !["status", "order"].includes(action)) return fail(400);
-  const { data: product } = await db
+  // A left join keeps the product available to first-time buyers. Each buyer
+  // can have at most one order for a product, including pending payments.
+  const { data: product, error } = await db
     .from("seller_products")
     .select(
-      "title,price,seller_id,recipe_path,recipe_filename,extra_pdfs,deleted_at",
+      "title,price,seller_id,recipe_path,recipe_filename,extra_pdfs,deleted_at,recipe_orders(id,buyer_id,amount,payment_key,paid_at)",
     )
     .eq("id", id)
-    .single();
-  if (!product?.recipe_path || product.seller_id === buyer) return fail(403);
-  const { data: previous, error } = await orders()
-    .select("*")
-    .eq("buyer_id", buyer)
-    .eq("product_id", id)
+    .eq("recipe_orders.buyer_id", buyer)
     .maybeSingle();
   if (error) return fail(503);
+  if (!product?.recipe_path || product.seller_id === buyer) return fail(403);
+  const [previous] = product.recipe_orders;
+  if (
+    product.recipe_orders.length > 1 ||
+    (previous && previous.buyer_id !== buyer)
+  )
+    return fail(503);
   const paid = () =>
     Response.json({ paid: true, fileNames: pdfNames(product) });
   if (previous?.paid_at) return paid();
@@ -278,7 +282,7 @@ export async function POST(req: NextRequest) {
     .eq("id", id)
     .single();
   if (!catalog.data || input.amount !== product.price) return fail(409);
-  let order = previous;
+  let order: { id: string; amount: number } | null = previous;
   if (!previous) {
     order = (
       await orders()

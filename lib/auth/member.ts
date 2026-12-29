@@ -1,6 +1,7 @@
 import { io } from "next/cache";
 import { cookies } from "next/headers";
-import { authUrl, publicKey } from "./config";
+import { redirect } from "next/navigation";
+import { authUrl, isMember, publicKey } from "./config";
 export async function getMember() {
   await io();
   const { createServerClient } = await import("@supabase/ssr");
@@ -16,5 +17,6 @@ export async function getMember() {
   const {
     data: { user },
   } = await db.auth.getUser();
+  if (!user || !isMember(user)) redirect("/login");
   return { db, user };
 }
