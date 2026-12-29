@@ -175,6 +175,10 @@ nav a,
   overflow: hidden;
 }
 .hero-photo img {
+  display: block;
+  width: 70%;
+  height: 100%;
+  margin-left: auto;
   object-fit: cover;
   object-position: center 52%;
 }
@@ -212,6 +216,8 @@ h1:not(:where(.hero h1)) {
   line-height: 1.12;
 }
 .hero p {
+  word-break: keep-all;
+  text-wrap: balance;
   color: oklch(42.261% 0.01888 67.28);
   max-width: min(37vw, 365px);
   margin-top: 16px;
@@ -446,6 +452,9 @@ dialog::backdrop {
   .dropdown {
     position: static;
     box-shadow: none;
+    width: 100%;
+  }
+  .hero-photo img {
     width: 100%;
   }
   .hero-photo::after {

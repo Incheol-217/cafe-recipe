@@ -14,7 +14,14 @@ function MainBanner() {
   return (
     <section className="hero">
       <div className="hero-photo">
-        <Image src="/photos/hero.jpg" alt="" fill preload sizes="100vw" />
+        <Image
+          src="/photos/cafe-counter.png"
+          alt=""
+          width={1080}
+          height={771}
+          preload
+          unoptimized
+        />
       </div>
       <div className="hero-copy">
         <h1>
