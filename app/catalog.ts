@@ -16,6 +16,8 @@ export type SellerProduct = {
   seller: string;
   sellerAvatar?: string | null;
   price: number;
+  averageRating: number | null;
+  reviewCount: number;
   coverPath: string | null;
   hashtags: string[];
   galleryPaths: string[];

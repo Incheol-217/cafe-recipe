@@ -1,14 +1,19 @@
 "use client";
-import RecipeActions from "./recipe-actions";
+import RecipeActions, { RecipeLinks } from "./recipe-actions";
+import ProductRating from "./product-rating";
+import ProductReviews from "./product-reviews";
 import { useBookmarks, changeBookmark } from "./bookmarks";
-import { FiUser } from "react-icons/fi";
-
 import { mediaUrl } from "./product-media";
 import Image from "next/image";
 import ProductGallery from "./product-gallery";
 import Link from "next/link";
-import { useState } from "react";
-import { FiBookmark, FiChevronRight } from "react-icons/fi";
+import { useCallback, useState } from "react";
+import {
+  FiBookmark,
+  FiChevronDown,
+  FiChevronRight,
+  FiUser,
+} from "react-icons/fi";
 import { labels, productListHref, type Product } from "./catalog";
 import { useLanguage } from "./language";
 
@@ -21,6 +26,15 @@ export default function ProductDetail({ product }: { product: Product }) {
   const saved = ids?.has(product.id) ?? false;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<"storage" | null>(null);
+  const [purchase, setPurchase] = useState<{
+    memberId: string;
+    files: string[];
+  }>();
+  const onPaid = useCallback(
+    (files: string[]) => setPurchase({ memberId, files }),
+    [memberId],
+  );
+  const purchased = !!memberId && purchase?.memberId === memberId;
   const title = product.name[lang];
   const uploaded = product.coverPath;
   const photo = uploaded
@@ -78,9 +92,10 @@ export default function ProductDetail({ product }: { product: Product }) {
           </div>
           <div className="detail-info">
             <div className="detail-caption">
-              <p className="detail-stats">
-                {t("구매", "Purchases")} 0 · {t("조회", "Views")} 0
-              </p>
+              <a className="detail-stats" href="#reviews">
+                <ProductRating product={product} />
+                <FiChevronDown size={16} aria-hidden="true" />
+              </a>
               <h1>{title}</h1>
               <div className="detail-seller">
                 {!product.sellerAvatar ? (
@@ -124,11 +139,14 @@ export default function ProductDetail({ product }: { product: Product }) {
                   {saveLabel}
                 </Link>
               )}
-              {memberId ? (
+              {purchased ? (
+                <RecipeLinks id={product.id} fileNames={purchase.files} />
+              ) : memberId ? (
                 <RecipeActions
                   key={memberId + product.id}
                   id={product.id}
                   amount={product.price}
+                  onPaid={onPaid}
                 />
               ) : (
                 <Link className="detail-buy" href="/login">
@@ -177,6 +195,12 @@ export default function ProductDetail({ product }: { product: Product }) {
             <ProductGallery product={product} />
           )}
         </section>
+        <ProductReviews
+          key={memberId}
+          product={product}
+          memberId={memberId}
+          purchased={purchased}
+        />
       </div>
     </main>
   );

@@ -15,6 +15,8 @@ type CatalogRow = {
   seller_avatar?: string | null;
   category: SellerProduct["group"];
   price: number;
+  average_rating: number | null;
+  review_count: number;
   cover_path: string | null;
   hashtags?: string[];
   gallery_paths?: string[];
@@ -25,7 +27,8 @@ const categoryPhoto = {
   bean: "beans",
   dessert: "cake",
 } as const;
-const columns = "id,title,seller_name,category,price,cover_path";
+const columns =
+  "id,title,seller_name,category,price,cover_path,average_rating,review_count";
 async function readCatalog(query: URLSearchParams): Promise<SellerProduct[]> {
   await io();
   const res = await fetch(authUrl + "/rest/v1/product_catalog?" + query, {
@@ -42,6 +45,8 @@ async function readCatalog(query: URLSearchParams): Promise<SellerProduct[]> {
     group: r.category,
     photo: categoryPhoto[r.category],
     price: r.price,
+    averageRating: r.average_rating,
+    reviewCount: r.review_count,
     coverPath: r.cover_path,
     hashtags: r.hashtags ?? [],
     galleryPaths: r.gallery_paths ?? [],

@@ -3,6 +3,7 @@ import Image from "next/image";
 import { mediaUrl } from "./product-media";
 import { productHref, type Product } from "./catalog";
 import { Localized, LocalizedPrice } from "./localized";
+import ProductRating from "./product-rating";
 export function ProductCards({ products }: { products: readonly Product[] }) {
   if (!products.length)
     return (
@@ -33,9 +34,12 @@ export function ProductCards({ products }: { products: readonly Product[] }) {
           <strong>
             {p.name[0] === p.name[1] ? p.name[0] : <Localized text={p.name} />}
           </strong>
-          <b>
-            <LocalizedPrice amount={p.price.toLocaleString("ko-KR")} />
-          </b>
+          <span className="card-price">
+            <b>
+              <LocalizedPrice amount={p.price.toLocaleString("ko-KR")} />
+            </b>
+            <ProductRating product={p} compact />
+          </span>
         </Link>
       ))}
     </div>

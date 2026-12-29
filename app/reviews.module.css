@@ -1,0 +1,254 @@
+.rating,
+.stars,
+.average,
+.meta,
+.controls,
+.picker {
+  display: flex;
+  align-items: center;
+}
+.rating {
+  gap: 4px;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 20px;
+}
+.score {
+  color: var(--ink);
+  font-weight: 650;
+}
+.reviews {
+  --review-error: oklch(45% 0.17 27);
+  margin-top: 48px;
+  padding-top: var(--detail-padding);
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 32px;
+  grid-template-columns: minmax(200px, 1fr) minmax(0, 3fr);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.summary {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 16px;
+}
+.summary h2,
+.editor h2 {
+  margin: 0;
+}
+.summary h2 span {
+  margin-left: 4px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.summary p,
+.empty,
+.editor p,
+.help {
+  color: var(--muted);
+}
+.average {
+  margin-top: 8px;
+  gap: 8px;
+}
+.average strong {
+  color: var(--ink);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 650;
+  line-height: 1.25;
+}
+.stars {
+  gap: 4px;
+  font-size: 16px;
+}
+.list > li {
+  padding-block: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.list > li:first-child {
+  padding-top: 4px;
+}
+.list > li > p {
+  margin-top: 12px;
+  white-space: pre-wrap;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.meta {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.meta strong {
+  font-weight: 600;
+}
+.meta time {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mine {
+  font-size: 12px;
+  font-weight: 600;
+  padding-inline: 8px;
+  border-radius: 4px;
+  line-height: 24px;
+  background: color-mix(in oklch, var(--brand) 32%, var(--surface));
+  color: var(--on-brand);
+}
+.controls {
+  gap: 16px;
+}
+.controls button,
+.more,
+.empty button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.controls button:disabled {
+  cursor: wait;
+}
+.controls .primary {
+  padding: 8px 16px;
+  border-radius: 8px;
+  color: var(--on-brand);
+  background: var(--brand);
+}
+.controls .primary:hover {
+  background: color-mix(in oklch, var(--brand) 90%, var(--on-brand));
+}
+.list > li > .controls {
+  margin-top: 8px;
+  color: var(--muted);
+}
+.list > li > .controls button {
+  font-size: 13px;
+}
+.empty button,
+.list > li > .controls button:hover,
+.editor button:not(.primary):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.empty {
+  background: var(--paper);
+  padding: 40px 16px;
+  text-align: center;
+  border-radius: var(--radius);
+}
+.more {
+  width: 100%;
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.more:hover {
+  background: var(--paper);
+}
+.loading :global(.page-loader) {
+  position: static;
+  min-height: 40px;
+}
+.editor {
+  width: min(480px, calc(100vw - 32px));
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 14px;
+}
+.editor form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.editor p {
+  margin-top: 4px;
+}
+.editor legend,
+.editor label {
+  font-weight: 600;
+}
+.picker {
+  margin-top: 4px;
+  gap: 4px;
+}
+.picker label {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--star);
+}
+.picker input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.picker label:has(input:focus-visible),
+.editor textarea:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.editor textarea {
+  display: block;
+  width: 100%;
+  margin-block: 8px;
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 8px;
+  resize: vertical;
+  font-size: 16px;
+}
+.editor textarea::placeholder {
+  color: var(--muted);
+}
+.editor textarea[aria-invalid="true"] + .help span:last-child {
+  color: var(--review-error);
+  font-weight: 600;
+}
+.help {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.help span:last-child {
+  white-space: nowrap;
+}
+.editor .controls {
+  justify-content: flex-end;
+}
+.editor .controls button {
+  padding: 8px 16px;
+}
+@media (max-width: 680px) {
+  .reviews {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 32px;
+  }
+  .summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .summary > p {
+    width: 100%;
+  }
+  .meta time {
+    margin-left: 0;
+  }
+}

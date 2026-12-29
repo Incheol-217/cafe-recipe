@@ -10,6 +10,7 @@ html {
   --paper: oklch(97.503% 0.00528 106.5);
   --brand: oklch(90.017% 0.19381 123.16);
   --on-brand: oklch(23.086% 0.03384 126.27);
+  --star: oklch(62% 0.155 62);
   --header-height: 80px;
   scroll-padding-top: calc(var(--header-height) + 16px);
 }
@@ -327,8 +328,13 @@ h2 {
   font-weight: 600;
   line-height: 1.45;
 }
-.card b {
+.card-price {
   margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  flex-wrap: wrap;
   font-size: 15px;
 }
 .notices {
@@ -764,8 +770,15 @@ dialog.logout-progress {
   color: var(--muted);
 }
 .detail-stats {
-  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
   color: var(--muted);
+}
+.detail-stats:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .detail-summary {
   display: grid;

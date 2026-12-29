@@ -6,15 +6,16 @@ import { useLanguage } from "./language";
 export default function RecipeActions({
   id,
   amount,
+  onPaid,
 }: {
   id: string;
   amount: number;
+  onPaid: (fileNames: string[]) => void;
 }) {
   const [lang] = useLanguage();
   const t = (ko: string, en: string) => (lang ? en : ko);
-  const [fileNames, setFileNames] = useState<string[]>([]);
   const [state, setState] = useState<
-    "loading" | "ready" | "busy" | "paid" | "unavailable" | "error"
+    "loading" | "ready" | "busy" | "unavailable" | "error"
   >("loading");
   const endpoint = "/api/recipes";
   useEffect(() => {
@@ -26,17 +27,11 @@ export default function RecipeActions({
     })
       .then(async (res) => {
         const result = res.ok ? await res.json() : null;
-        if (active && result?.paid) setFileNames(result.fileNames ?? []);
-        if (active)
-          setState(
-            result
-              ? result.paid
-                ? "paid"
-                : "ready"
-              : res.status === 403
-                ? "unavailable"
-                : "error",
-          );
+        if (!active) return;
+        if (result?.paid) return onPaid(result.fileNames ?? []);
+        setState(
+          result ? "ready" : res.status === 403 ? "unavailable" : "error",
+        );
       })
       .catch(() => {
         if (active) setState("error");
@@ -44,7 +39,7 @@ export default function RecipeActions({
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, onPaid]);
   async function buy() {
     if (
       !window.confirm(
@@ -64,11 +59,7 @@ export default function RecipeActions({
       });
       if (!res.ok) throw Error();
       const order = await res.json();
-      if (order.paid) {
-        setFileNames(order.fileNames ?? []);
-        setState("paid");
-        return;
-      }
+      if (order.paid) return onPaid(order.fileNames ?? []);
       const { loadTossPayments } =
         await import("@tosspayments/tosspayments-sdk");
       const toss = await loadTossPayments(
@@ -95,7 +86,6 @@ export default function RecipeActions({
       setState("ready");
     }
   }
-  if (state === "paid") return <RecipeLinks id={id} fileNames={fileNames} />;
   return (
     <button className="detail-buy" disabled={state !== "ready"} onClick={buy}>
       {state === "ready"

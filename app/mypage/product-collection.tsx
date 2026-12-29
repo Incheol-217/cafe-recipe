@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import EmptyProducts from "../empty-products";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiStar } from "react-icons/fi";
 import { useBookmarks } from "../bookmarks";
 import { useState } from "react";
 import {
@@ -123,6 +123,16 @@ export default function ProductCollection({
                   </span>
                   <strong className="block mt-2">{product.name[lang]}</strong>
                 </Link>
+                {!bookmarks && !product.delisted && (
+                  <Link
+                    className="inline-flex items-center gap-1 py-2 text-sm text-[var(--muted)] hover:underline"
+                    href={href + "#reviews"}
+                  >
+                    <FiStar size={16} aria-hidden="true" />
+                    <span className="sr-only">{product.name[lang]} </span>
+                    {lang ? "Go to reviews" : "리뷰 바로가기"}
+                  </Link>
+                )}
               </li>
             );
           })}
